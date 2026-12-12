@@ -545,22 +545,30 @@ by_colorspace <- function(..., range = NULL, na_color = NA, ignore_na = TRUE,
 #' @inherit mapping-params params
 #'
 #' @details
-#' The argument of `inner_fn` will be `as.matrix(ht[row, col])`. Be aware how matrix conversion
-#' affects the `mode` of cell data.
+#' The argument of `inner_fn` is `as.matrix(ht[rows, cols])`. If the selection
+#' mixes numeric and character values, the matrix contains character values.
+#' When selected cells contain numeric text, use `as.numeric()` inside
+#' `inner_fn` for numeric comparisons.
 #' @family mapping functions
 #' @seealso [mapping-functions]
 #' @inherit by_values return
 #' @export
 #'
 #' @examples
-#' ht <- as_hux(matrix(runif(20), 5, 4))
+#' ht <- hux(score = 1:10, add_colnames = TRUE)
 #'
+#' # Skip the header row and highlight scores below 7.
 #' map_background_color(
 #'   ht,
-#'   by_function(grey)
+#'   row = 2:nrow(ht),
+#'   col = "score",
+#'   by_function(function(x) {
+#'     ifelse(as.numeric(x) < 7, "red", NA_character_)
+#'   })
 #' )
 #'
 #' if (requireNamespace("scales")) {
+#'   ht <- as_hux(matrix(runif(20), 5, 4))
 #'   map_text_color(ht, by_function(
 #'     scales::seq_gradient_pal()
 #'   ))
@@ -606,12 +614,15 @@ by_function <- function(inner_fn, ignore_na = TRUE) {
 #'   stop("Please install the 'dplyr' package to run this example")
 #' }
 #'
-#' ht <- hux(runif(5), letters[1:5])
+#' ht <- as_hux(
+#'   data.frame(status = c("ready", "pending", "other")),
+#'   add_colnames = FALSE
+#' )
 #'
 #' map_background_color(ht, by_cases(
-#'   . == "a" ~ "red",
-#'   . %in% letters ~ "green",
-#'   . < 0.5 ~ "pink"
+#'   . == "ready" ~ "green",
+#'   . == "pending" ~ "yellow",
+#'   TRUE ~ "grey"
 #' ))
 by_cases <- function(..., ignore_na = TRUE) {
   assert_package("by_cases", "dplyr")

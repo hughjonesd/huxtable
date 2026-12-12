@@ -15,6 +15,13 @@ NULL
 #'
 #' @return An object of class `huxtable`.
 #' @export
+#' @section Column types:
+#'
+#' Adding column names as a header row can convert numeric columns to
+#' character. Use `add_colnames = FALSE` to retain numeric column types when
+#' converting a data frame. See [mapping-functions] for how cell selection can
+#' affect types during formatting.
+#'
 #' @section Automatic formatting:
 #'
 #' If `autoformat` is `TRUE`, then columns will have [number_format()] and [align()] properties
@@ -114,6 +121,7 @@ tribble_hux <- function(...,
 #' @param x Object to convert.
 #' @param ... Arguments passed on to [huxtable()].
 #' @inheritParams huxtable
+#' @inheritSection huxtable Column types
 #'
 #' @return An object of class "huxtable".
 #'
