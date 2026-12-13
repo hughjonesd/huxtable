@@ -21,18 +21,26 @@ This creates a simple wrapper around a function for use in \code{map_xxx}.
 Useful functions include scales and palettes from the \code{scales} package.
 }
 \details{
-The argument of \code{inner_fn} will be \code{as.matrix(ht[row, col])}. Be aware how matrix conversion
-affects the \code{mode} of cell data.
+The argument of \code{inner_fn} is \code{as.matrix(ht[rows, cols])}. If the selection
+mixes numeric and character values, the matrix contains character values.
+When selected cells contain numeric text, use \code{as.numeric()} inside
+\code{inner_fn} for numeric comparisons.
 }
 \examples{
-ht <- as_hux(matrix(runif(20), 5, 4))
+ht <- hux(score = 1:10, add_colnames = TRUE)
 
+# Skip the header row and highlight scores below 7.
 map_background_color(
   ht,
-  by_function(grey)
+  row = 2:nrow(ht),
+  col = "score",
+  by_function(function(x) {
+    ifelse(as.numeric(x) < 7, "red", NA_character_)
+  })
 )
 
 if (requireNamespace("scales")) {
+  ht <- as_hux(matrix(runif(20), 5, 4))
   map_text_color(ht, by_function(
     scales::seq_gradient_pal()
   ))

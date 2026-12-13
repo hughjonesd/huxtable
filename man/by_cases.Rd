@@ -34,12 +34,15 @@ if (!requireNamespace("dplyr")) {
   stop("Please install the 'dplyr' package to run this example")
 }
 
-ht <- hux(runif(5), letters[1:5])
+ht <- as_hux(
+  data.frame(status = c("ready", "pending", "other")),
+  add_colnames = FALSE
+)
 
 map_background_color(ht, by_cases(
-  . == "a" ~ "red",
-  . \%in\% letters ~ "green",
-  . < 0.5 ~ "pink"
+  . == "ready" ~ "green",
+  . == "pending" ~ "yellow",
+  TRUE ~ "grey"
 ))
 }
 \seealso{

@@ -60,6 +60,15 @@ is \code{FALSE}.
 For \code{\link[dplyr:grouped_df]{dplyr::grouped_df()}} objects, groups will be converted to header rows
 if \code{groups_to_headers} is \code{TRUE}.
 }
+\section{Column types}{
+
+
+Adding column names as a header row can convert numeric columns to
+character. Use \code{add_colnames = FALSE} to retain numeric column types when
+converting a data frame. See \link{mapping-functions} for how cell selection can
+affect types during formatting.
+}
+
 \examples{
 dfr <- data.frame(
   a = 1:5,
