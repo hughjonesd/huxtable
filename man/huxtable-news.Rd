@@ -8,7 +8,9 @@
 This help page simply gives the contents of NEWS.md.
 }
 \section{huxtable (development version)}{
-
+\itemize{
+\item Tweaks to documentation (thanks @M-Colley).
+}
 }
 
 \section{huxtable 6.0.2}{

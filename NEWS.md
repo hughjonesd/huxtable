@@ -1,5 +1,7 @@
 # huxtable (development version)
 
+* Tweaks to documentation (thanks @M-Colley).
+
 # huxtable 6.0.2
 
 * Bugfix: re-encoded a malformed PNG test fixture which failed on CRAN's
