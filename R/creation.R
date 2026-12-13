@@ -19,8 +19,7 @@ NULL
 #'
 #' Adding column names as a header row can convert numeric columns to
 #' character. Use `add_colnames = FALSE` to retain numeric column types when
-#' converting a data frame. See [mapping-functions] for how cell selection can
-#' affect types during formatting.
+#' converting a data frame. 
 #'
 #' @section Automatic formatting:
 #'
