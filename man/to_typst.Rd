@@ -20,6 +20,10 @@ to_typst(ht, ...)
 \description{
 These functions print or return a Typst table.
 }
+\details{
+Consecutive header rows form a single header. Separate groups of header
+rows stay in place and require Typst 0.14.0 or later.
+}
 \examples{
 ht <- huxtable(a = 1:3, b = letters[1:3])
 to_typst(ht)

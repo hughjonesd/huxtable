@@ -21,6 +21,27 @@ test_that("header rows rendered separately", {
   expect_match(res, "table.cell(align: (right + top))[3]", fixed = TRUE)
 })
 
+test_that("Bugfix: Typst keeps separate header groups in row order", {
+  ht <- hux(a = c("Fruit", "Name", "Apple", "Vegetables", "Carrot"),
+            b = 1:5, add_colnames = FALSE)
+  header_rows(ht) <- c(TRUE, TRUE, FALSE, TRUE, FALSE)
+  ht <- merge_cells(ht, 4, 1:2)
+  breakable(ht) <- TRUE
+
+  res <- to_typst(ht)
+  parts <- strsplit(res, "table.header(", fixed = TRUE)[[1]]
+  expect_length(parts, 3L)
+  expect_match(parts[2], "(?s)Fruit.*Name.*?\\n  \\),.*Apple", perl = TRUE)
+  expect_match(parts[3], "(?s)colspan: 2.*Vegetables.*?\\n  \\),.*Carrot", perl = TRUE)
+})
+
+test_that("Bugfix: a later Typst header follows the preceding data", {
+  ht <- hux(a = c("First", "Section", "Last"), add_colnames = FALSE)
+  header_rows(ht) <- c(FALSE, TRUE, FALSE)
+  res <- to_typst(ht)
+  expect_match(res, "(?s)First.*table\\.header\\(.*Section.*Last", perl = TRUE)
+})
+
 test_that("to_typst handles vertical alignment", {
   ht <- hux(a = 1:2, b = 3:4, add_colnames = FALSE)
   valign(ht) <- matrix(c("middle", "top", "top", "bottom"), 2, 2)

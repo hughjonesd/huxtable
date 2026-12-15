@@ -12,6 +12,9 @@ print_typst <- function(ht, ...) {
 #'
 #' These functions print or return a Typst table.
 #'
+#' Consecutive header rows form a single header. Separate groups of header
+#' rows stay in place and require Typst 0.14.0 or later.
+#'
 #' @param ht A huxtable.
 #' @param ... Arguments passed to methods. Not currently used.
 #'
@@ -50,23 +53,21 @@ to_typst <- function(ht, ...) {
 
   row_strings <- apply(cells, 1, function(x) paste(x[x != ""], collapse = ", "))
 
-  hr <- header_rows(ht)
-  hc <- header_cols(ht)
+  # Omit rows completely covered by merged cells.
+  visible <- nzchar(row_strings)
+  row_strings <- row_strings[visible]
+  headers <- header_rows(ht)[visible]
 
-  header_block <- ""
-  if (any(hr)) {
-    header_rows_strings <- row_strings[hr]
-    header_rows_strings <- header_rows_strings[nzchar(header_rows_strings)]
-    if (length(header_rows_strings) > 0) {
-      header_block <- paste0(
-        "  table.header(\n",
-        paste0("    ", header_rows_strings, collapse = ",\n"),
-        "\n  ),\n"
-      )
-    }
-    row_strings <- row_strings[!hr]
+  # Wrap each consecutive run of header rows in place.
+  if (any(headers)) {
+    changes <- diff(c(FALSE, headers, FALSE))
+    starts <- which(changes == 1)
+    ends <- which(changes == -1) - 1L
+    row_strings[headers] <- paste0("  ", row_strings[headers])
+    row_strings[starts] <- paste0("table.header(\n  ", row_strings[starts])
+    row_strings[ends] <- paste0(row_strings[ends], "\n  )")
   }
-  row_strings <- row_strings[nzchar(row_strings)]
+
   notes <- sanitize(table_notes(ht), "typst")
   cell_notes <- resolve_cell_notes(ht)
   if (length(cell_notes$notes) > 0L) {
@@ -93,7 +94,6 @@ to_typst <- function(ht, ...) {
 
   result <- paste0(
     table_start,
-    header_block,
     paste0("  ", row_strings, collapse = ",\n"),
     if (nzchar(footer_block)) ",\n" else "",
     footer_block,
