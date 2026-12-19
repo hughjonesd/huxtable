@@ -265,9 +265,9 @@ build_cell_html <- function(ht) {
     if (is.numeric(x)) return(sprintf("%.4gpt", x))
 
     # Assigning one CSS length can turn the whole padding matrix into text.
-    values <- suppressWarnings(as.numeric(chartr(getOption("OutDec"), ".", x)))
-    bare <- is.finite(values)
-    x[bare] <- sprintf("%.4gpt", values[bare])
+    # The decimal mark may have changed since the assignment.
+    bare <- grepl("^[+-]?[0-9]+([.,][0-9]+)?([eE][+-]?[0-9]+)?$", x)
+    x[bare] <- sprintf("%.4gpt", as.numeric(chartr(",", ".", x[bare])))
     x
   }
   padding <- sprintf(

@@ -68,3 +68,17 @@ test_that("Bugfix: HTML keeps point units when padding mixes numbers and CSS len
   expect_match(cells[1, 1], "padding: 6px 6pt 6pt 6pt;", fixed = TRUE)
   expect_match(cells[2, 1], "padding: 4.5pt 6pt 6pt 6pt;", fixed = TRUE)
 })
+
+
+test_that("Bugfix: HTML padding keeps percentages across decimal settings", {
+  old <- options(OutDec = ",")
+  on.exit(options(old), add = TRUE)
+  ht <- hux(a = 1:2)
+  top_padding(ht) <- 2.5
+  top_padding(ht)[1, 1] <- "15%"
+
+  options(OutDec = "%")
+  cells <- huxtable:::build_cell_html(ht)
+  expect_match(cells[1, 1], "padding: 15% 6pt 6pt 6pt;", fixed = TRUE)
+  expect_match(cells[2, 1], "padding: 2.5pt 6pt 6pt 6pt;", fixed = TRUE)
+})
