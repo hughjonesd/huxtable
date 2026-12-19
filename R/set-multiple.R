@@ -74,7 +74,7 @@ map_all_border_styles <- function(ht, row, col, fn) {
 #' @rdname set-multiple
 #' @export
 #' @examples
-#' ht <- set_all_padding(ht, 1:3, 1:2, "20px")
+#' ht <- set_all_padding(ht, 1:3, 1:2, 20)
 set_all_padding <- function(ht, row, col, value) {
   recall_ltrb(ht, "set_%s_padding")
 }

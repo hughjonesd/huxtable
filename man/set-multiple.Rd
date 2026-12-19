@@ -109,7 +109,7 @@ ht
 ht <- set_all_border_colors(ht, "red")
 ht
 ht <- set_all_border_styles(ht, "double")
-ht <- set_all_padding(ht, 1:3, 1:2, "20px")
+ht <- set_all_padding(ht, 1:3, 1:2, 20)
 ht <- set_tb_padding(ht, 10)
 ht <- set_tb_borders(ht)
 set_tb_border_colors(ht, "red")
