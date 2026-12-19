@@ -1,5 +1,7 @@
 # huxtable (development version)
 
+* Bugfix: Typst output preserves the order of rows when headers occur
+  in separate groups. Multiple header groups require Typst 0.14.0 or later.
 * Tweaks to documentation (thanks @M-Colley).
 
 # huxtable 6.0.2
