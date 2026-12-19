@@ -261,7 +261,15 @@ build_cell_html <- function(ht) {
       "border-style: solid solid solid solid; border-width: 0pt 0pt 0pt 0pt;"
   )
 
-  add_pts <- function(x) if (is.numeric(x)) sprintf("%.4gpt", x) else x
+  add_pts <- function(x) {
+    if (is.numeric(x)) return(sprintf("%.4gpt", x))
+
+    # Assigning one CSS length can turn the whole padding matrix into text.
+    values <- suppressWarnings(as.numeric(chartr(getOption("OutDec"), ".", x)))
+    bare <- is.finite(values)
+    x[bare] <- sprintf("%.4gpt", values[bare])
+    x
+  }
   padding <- sprintf(
     "padding: %s %s %s %s;",
     add_pts(top_padding(ht)),

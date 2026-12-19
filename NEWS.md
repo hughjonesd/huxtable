@@ -1,5 +1,7 @@
 # huxtable (development version)
 
+* Bugfix: In HTML, setting a CSS padding length for one cell no longer
+  removes point units from other cells (#73).
 * Bugfix: Typst output preserves the order of rows when headers occur
   in separate groups. Multiple header groups require Typst 0.14.0 or later.
 * Tweaks to documentation (thanks @M-Colley).
