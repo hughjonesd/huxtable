@@ -97,6 +97,22 @@ test_that("by_regex", {
 })
 
 
+test_that("Bugfix: by_regex applies the default to unmatched cells", {
+  m <- matrix(c("apple", "pear"), 2, 1)
+  ct <- matrix(NA_character_, 2, 1)
+
+  f <- by_regex("app" = "red", "black")
+  expect_equal(f(m, 1:2, 1, ct), matrix(c("red", "black"), 2, 1))
+
+  # fmt_percent() returns a list
+  ht <- hux(c("apple", "pear"), add_colnames = FALSE)
+  fmt <- fmt_percent()
+  ht <- map_number_format(ht, by_regex("app" = 1, fmt))
+  expect_equal(number_format(ht)[[1]], 1)
+  expect_equal(number_format(ht)[[2]], fmt[[1]])
+})
+
+
 test_that("by_colorspace", {
   skip_if_not_installed("scales")
 

@@ -462,6 +462,8 @@ by_regex <- function(..., .grepl_args = list(), ignore_na = TRUE) {
   default <- vals[names(vals) == ""]
   if (is.null(names(vals))) default <- vals
   if (length(default) > 1) stop("At most one element of `...` can be unnamed")
+  if (length(default) > 0) default <- default[[1]]
+
   matching_fn <- function(ht, rows, cols, current) {
     res <- current
     if (length(default) > 0) res[] <- default
@@ -476,7 +478,7 @@ by_regex <- function(..., .grepl_args = list(), ignore_na = TRUE) {
       any_matched <- any_matched | matches
       res[matches] <- named_vals[[pt]]
     }
-    res[!any_matched] <- NA
+    if (length(default) == 0) res[!any_matched] <- NA
     res <- maybe_ignore_na(res, current, ignore_na)
     res
   }
