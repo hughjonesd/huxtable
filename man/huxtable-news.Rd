@@ -11,6 +11,8 @@ This help page simply gives the contents of NEWS.md.
 \itemize{
 \item Bugfix: Typst output preserves the order of rows when headers occur
 in separate groups. Multiple header groups require Typst 0.14.0 or later.
+\item Bugfix: RTF output encodes non-ASCII characters in captions, as it already
+does in cells and notes.
 \item Tweaks to documentation (thanks @M-Colley).
 }
 }

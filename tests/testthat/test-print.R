@@ -431,3 +431,9 @@ test_that("Bugfix: wide characters lead to infinite loop in to_screen", {
   setTimeLimit(elapsed = 5, transient = TRUE)
   expect_silent(to_screen(ht))
 })
+
+
+test_that("Bugfix: to_rtf encodes non-ASCII characters in captions", {
+  ht <- set_caption(hux(a = 1), "R\u00e9sum\u00e9")
+  expect_match(to_rtf(ht), "R\\u233?sum\\u233?", fixed = TRUE)
+})
