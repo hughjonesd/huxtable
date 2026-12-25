@@ -3,6 +3,7 @@
 * Bugfix: Typst output preserves the order of rows when headers occur
   in separate groups. Multiple header groups require Typst 0.14.0 or later.
 * Tweaks to documentation (thanks @M-Colley).
+* Bugfix: `column_to_header()` adds header rows before and after missing values.
 
 # huxtable 6.0.2
 

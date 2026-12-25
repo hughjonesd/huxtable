@@ -26,3 +26,17 @@ test_that("column_to_header arguments work", {
   expect_equal(as.character(contents(iris_hux)[1, 3]), "setosa")
   expect_equal(colspan(iris_hux)[1, 3], 2)
 })
+
+
+test_that("Bugfix: column_to_header adds headers before and after NA values", {
+  ht <- hux(g = c("a", NA, NA, "b"), v = 1:4, add_colnames = FALSE)
+  res <- column_to_header(ht, "g")
+  expect_equal(res$v, c("a", "1", "NA", "2", "3", "b", "4"))
+  expect_equal(header_rows(res), c(T, F, T, F, F, T, F), ignore_attr = TRUE)
+
+  # dplyr::group_by() has three groups here
+  skip_if_not_installed("dplyr")
+  df <- dplyr::group_by(data.frame(g = c("a", NA, NA, "b"), v = 1:4), g)
+  res <- as_hux(df, groups_to_headers = TRUE)
+  expect_equal(res$v, c("v", "g: a", "1", "g: NA", "2", "3", "g: b", "4"))
+})
