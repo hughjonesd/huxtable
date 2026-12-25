@@ -108,6 +108,17 @@ subset_rows <- function(ht, idx) {
 }
 
 
+#' Copy properties from one huxtable into cells of another
+#'
+#' Row properties are copied only if `j` is all columns, and column properties
+#' only if `i` is all rows.
+#'
+#' @param ht The huxtable to modify
+#' @param i,j Numeric vectors of rows and columns in `ht`
+#' @param value A huxtable with `length(i)` rows and `length(j)` columns
+#'
+#' @return `ht`, modified
+#' @noRd
 replace_properties <- function(ht, i, j, value) {
   assert_that(
     is_hux(ht), is_hux(value),
@@ -131,13 +142,13 @@ replace_properties <- function(ht, i, j, value) {
     }
   }
   if (identical(j, seq_len(ncol(ht)))) {
-    old_rh <- row_height(ht)[j]
+    old_rh <- row_height(ht)[i]
     for (a in huxtable_row_attrs) {
       attr(ht, a)[i] <- attr(value, a)
     }
-    new_rh <- row_height(ht)[j]
+    new_rh <- row_height(ht)[i]
     if (is.numeric(old_rh) && is.numeric(new_rh)) {
-      row_height(ht)[j] <- new_rh / sum(new_rh) * sum(old_rh)
+      row_height(ht)[i] <- new_rh / sum(new_rh) * sum(old_rh)
     }
   }
 

@@ -68,6 +68,19 @@ test_that("Subset assignment of hux into hux preserves attributes", {
 })
 
 
+test_that("Bugfix: replacing rows with a huxtable keeps other row heights", {
+  ht <- as_hux(matrix(1:8, 4, 2))
+  row_height(ht) <- c(0.4, 0.3, 0.2, 0.1)
+  ht2 <- ht
+  ht2[2, ] <- ht[2, ]
+  expect_equal(row_height(ht2), row_height(ht))
+
+  # more columns than rows
+  ht3 <- as_hux(matrix(1:8, 2, 4))
+  expect_silent(ht3[1, ] <- ht3[1, ])
+})
+
+
 test_that("Add columns by standard replacement methods", {
   ht <- hux(a = 1:2, b = 1:2, add_colnames = FALSE)
   expect_silent(ht$c <- 1:2)
@@ -149,6 +162,30 @@ test_that("Add row(s) by standard replacement methods", {
   # can't add new rows and columns simultaneously
   ht3 <- hux(a = 1:2, b = 1:2)
   expect_error(ht3[3:4, 3] <- 1)
+})
+
+
+test_that("Bugfix: new rows and columns can be assigned from a huxtable", {
+  ht <- hux(a = 1:2, b = 3:4, d = 5:6, add_colnames = FALSE)
+  new_row <- hux(7, 8, 9, add_colnames = FALSE)
+  bold(new_row) <- TRUE
+  ht2 <- ht
+  expect_silent(ht2[3, ] <- new_row)
+  expect_equal(ht2$a, c(1, 2, 7))
+  expect_equal(bold(ht2)[, 1], c(FALSE, FALSE, TRUE), ignore_attr = TRUE)
+
+  new_col <- hux(7:8, add_colnames = FALSE)
+  bold(new_col) <- TRUE
+  ht3 <- ht
+  expect_silent(ht3[, "e"] <- new_col)
+  expect_equal(ht3$e, 7:8)
+  expect_equal(bold(ht3)[1, ], c(FALSE, FALSE, FALSE, TRUE), ignore_attr = TRUE)
+
+  # a new row and an existing row
+  ht4 <- ht
+  expect_silent(ht4[3:2, ] <- rbind(new_row, ht[1, ]))
+  expect_equal(ht4$a, c(1, 1, 7))
+  expect_equal(bold(ht4)[, 1], c(FALSE, FALSE, TRUE), ignore_attr = TRUE)
 })
 
 

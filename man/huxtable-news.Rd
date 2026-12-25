@@ -9,6 +9,9 @@ This help page simply gives the contents of NEWS.md.
 }
 \section{huxtable (development version)}{
 \itemize{
+\item Bugfix: assigning rows from a huxtable no longer changes the heights
+of other rows.
+\item Bugfix: new rows or columns can be assigned from a huxtable.
 \item Bugfix: Typst output preserves the order of rows when headers occur
 in separate groups. Multiple header groups require Typst 0.14.0 or later.
 \item Tweaks to documentation (thanks @M-Colley).

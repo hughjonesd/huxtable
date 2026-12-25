@@ -1,5 +1,8 @@
 # huxtable (development version)
 
+* Bugfix: assigning rows from a huxtable no longer changes the heights of other
+  rows.
+* Bugfix: new rows or columns can be assigned from a huxtable.
 * Bugfix: Typst output preserves the order of rows when headers occur
   in separate groups. Multiple header groups require Typst 0.14.0 or later.
 * Tweaks to documentation (thanks @M-Colley).
