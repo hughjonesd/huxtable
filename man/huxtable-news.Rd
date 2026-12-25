@@ -11,6 +11,8 @@ This help page simply gives the contents of NEWS.md.
 \itemize{
 \item Bugfix: Typst output preserves the order of rows when headers occur
 in separate groups. Multiple header groups require Typst 0.14.0 or later.
+\item Bugfix: \code{by_regex()} applies the unnamed default value to unmatched
+cells.
 \item Tweaks to documentation (thanks @M-Colley).
 }
 }
