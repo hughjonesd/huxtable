@@ -42,7 +42,9 @@ column_to_header <- function(ht, col, ..., glue = "{value}", start_col = 1,
     return(ht)
   }
 
-  repeated <- col_values[-1] == col_values[-length(col_values)]
+  # match() finds NA too, so missing values are a group of their own
+  group <- match(col_values, unique(col_values))
+  repeated <- group[-1] == group[-length(group)]
   repeated <- c(FALSE, repeated)
   if (ignore_headers) {
     headers <- header_rows(ht)
