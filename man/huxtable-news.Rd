@@ -12,6 +12,8 @@ This help page simply gives the contents of NEWS.md.
 \item Bugfix: Typst output preserves the order of rows when headers occur
 in separate groups. Multiple header groups require Typst 0.14.0 or later.
 \item Tweaks to documentation (thanks @M-Colley).
+\item Bugfix: \code{split_across()} and \code{split_down()} allow for rounding error
+when they compare sizes with \code{height} or \code{width}.
 }
 }
 

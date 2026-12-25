@@ -69,6 +69,16 @@ test_that("split width/height", {
 })
 
 
+test_that("Bugfix: split width/height allows for rounding error", {
+  ht <- as_hux(matrix(1:100, 10, 10))
+  col_width(ht) <- rep(0.1, 10)
+  row_height(ht) <- rep(0.1, 10)
+
+  expect_equal(vapply(split_down(ht, width = 0.3), ncol, 1L), c(3, 3, 3, 1))
+  expect_equal(vapply(split_across(ht, height = 0.3), nrow, 1L), c(3, 3, 3, 1))
+})
+
+
 test_that("basic restack", {
   square <- as_hux(matrix(1:16, 4, 4))
   expect_silent(wide <- restack_across(square, 2))

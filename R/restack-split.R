@@ -256,11 +256,19 @@ check_after <- function(after, last_row_col) {
 }
 
 
+#' Find split positions from the size of rows or columns
+#'
+#' @param size Maximum total size of each part
+#' @param lengths Numeric vector of row heights or column widths
+#'
+#' @return The index of the last row or column of each part
+#' @noRd
 calc_after_by_size <- function(size, lengths) {
   assert_that(is.numeric(lengths), !anyNA(lengths))
   # find the biggest total length
   total_lengths <- cumsum(lengths)
-  poss <- total_lengths <= size
+  # allow for floating point error, e.g. 0.1 + 0.2 > 0.3
+  poss <- total_lengths <= size * (1 + sqrt(.Machine$double.eps))
   if (!any(poss)) stop("Can't guarantee huxtables to all be less than ", size)
   biggest_poss <- max(which(poss))
   if (biggest_poss == length(lengths)) {
