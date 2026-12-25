@@ -235,6 +235,7 @@ to_rtf <- function(ht, fc_tables = rtf_fc_tables(ht), ...) {
   ## CAPTION ----
 
   caption <- caption(ht)
+  if (!is.na(caption)) caption <- c(utf8_to_rtf(matrix(caption)))
   cap_align <- align_map[get_caption_hpos(ht)]
   cap_width <- caption_width(ht)
   cap_width <- if (is.na(cap_width)) {

@@ -2,6 +2,8 @@
 
 * Bugfix: Typst output preserves the order of rows when headers occur
   in separate groups. Multiple header groups require Typst 0.14.0 or later.
+* Bugfix: RTF output encodes non-ASCII characters in captions, as it already
+  does in cells and notes.
 * Tweaks to documentation (thanks @M-Colley).
 
 # huxtable 6.0.2
