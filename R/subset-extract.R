@@ -118,8 +118,7 @@ NULL
   }
 
   # if any i and j are greater than nrow/ncol x, then cbind/rbind `x` with
-  # the corresponding rows of `value`; remove these values of i/j; remove
-  # the associated rows/cols of value; and proceed
+  # the corresponding rows of `value`; find the new values of i/j; and proceed
   new_rows <- is.na(ix)
   new_cols <- is.na(jx)
   if (any(new_rows) && any(new_cols)) {
@@ -136,7 +135,7 @@ NULL
     rn <- rownames(x)
     x <- rbind(x, new_value, copy_cell_props = TRUE)
     if (is.character(i)) rownames(x) <- c(rn, i[new_rows])
-    ix <- ix[!new_rows]
+    ix <- normalize_index(i, nrow(x), rownames(x))
   }
 
   if (any(new_cols)) {
@@ -149,7 +148,7 @@ NULL
     cn <- colnames(x)
     x <- cbind(x, new_value, copy_cell_props = TRUE)
     if (is.character(j)) colnames(x) <- c(cn, j[new_cols])
-    jx <- jx[!new_cols]
+    jx <- normalize_index(j, ncol(x), colnames(x))
   }
 
   # what to do about spans? One possibility: break `value` up into
