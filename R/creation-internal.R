@@ -45,3 +45,23 @@ new_huxtable <- function(x) {
 
   x
 }
+
+
+#' Apply automatic number formatting based on column classes
+#'
+#' @param ht A huxtable.
+#' @param col_classes Optional character vector of primary column classes.
+#' @return The modified huxtable.
+#' @noRd
+autoformat_number_format <- function(
+    ht,
+    col_classes = vapply(ht, function(col) class(col)[1], character(1))) {
+  dfn <- getOption("huxtable.autoformat_number_format", list())
+  for (cn in seq_len(ncol(ht))) {
+    # double [[ matters for getting underlying object; also want only most specific class:
+    cls <- col_classes[cn]
+    number_format(ht)[, cn] <- dfn[[cls]] %||% NA
+  }
+
+  ht
+}

@@ -188,14 +188,9 @@ as_huxtable.default <- function(x,
 
   x <- new_huxtable(x)
 
-  col_classes <- sapply(x, function(col) class(col)[1])
+  col_classes <- vapply(x, function(col) class(col)[1], character(1))
   if (autoformat) {
-    dfn <- getOption("huxtable.autoformat_number_format", list())
-    for (cn in seq_len(ncol(x))) {
-      # double [[ matters for getting underlying object; also want only most specific class:
-      cls <- col_classes[cn]
-      number_format(x)[, cn] <- dfn[[cls]] %||% NA
-    }
+    x <- autoformat_number_format(x, col_classes)
   }
 
   # order matters here. We want original rownames, not anything else.

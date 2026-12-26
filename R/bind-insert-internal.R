@@ -100,7 +100,22 @@ new_huxtable_row <- function(obj) {
   if (is_vectorish(obj)) {
     obj <- matrix(obj, nrow = 1, ncol = length(obj))
   }
-  new_huxtable(obj)
+  new_huxtable_col(obj)
+}
+
+
+#' Make an object a huxtable and apply automatic number formatting
+#'
+#' @param obj A vector, matrix, data frame, etc.
+#'
+#' @return A huxtable
+#' @noRd
+new_huxtable_col <- function(obj) {
+  ht <- new_huxtable(obj)
+  if (getOption("huxtable.autoformat", TRUE)) {
+    ht <- autoformat_number_format(ht)
+  }
+  ht
 }
 
 
@@ -140,9 +155,9 @@ bind_cols_2 <- function(obj1, obj2, copy_cell_props) {
     is.flag(copy_cell_props),
     is.null(nrow(obj1)) || is.null(nrow(obj2)) || nrow(obj1) == nrow(obj2)
   )
-  if (!is_huxtable(obj1)) obj1 <- new_huxtable(obj1)
+  if (!is_huxtable(obj1)) obj1 <- new_huxtable_col(obj1)
   if (!is_huxtable(obj2)) {
-    obj2 <- new_huxtable(obj2)
+    obj2 <- new_huxtable_col(obj2)
     if (copy_cell_props) obj2 <- copy_properties_across(obj1, obj2)
   }
 

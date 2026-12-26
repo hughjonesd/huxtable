@@ -150,3 +150,28 @@ test_that("add_footnote sets number_format correctly", {
   ht3 <- add_footnote(ht, "a 1 b", number_format = 2)
   expect_match(to_screen(ht3), "a 1.00 b")
 })
+
+
+test_that("Bugfix: insert_row/insert_column apply autoformat number_format to non-huxtable inputs", {
+  ht <- as_huxtable(mtcars[1:3, 1], add_colnames = FALSE)
+
+  res_row <- insert_row(ht, mpg = "**N = 1,000**")
+  expect_equal(number_format(res_row)[[1, 1]], NA)
+  expect_match(to_screen(res_row), "**N = 1,000**", fixed = TRUE)
+
+  res_row_mid <- insert_row(ht, mpg = "**N = 1,000**", after = 1, copy_cell_props = FALSE)
+  expect_equal(number_format(res_row_mid)[[2, 1]], NA)
+  expect_match(to_screen(res_row_mid), "**N = 1,000**", fixed = TRUE)
+
+  res_col <- insert_column(ht, c("**N = 1,000**", "a", "b"))
+  expect_equal(number_format(res_col)[[1, 1]], NA)
+  expect_match(to_screen(res_col), "**N = 1,000**", fixed = TRUE)
+
+  res_num <- insert_row(ht, mpg = 1.23456)
+  expect_equal(number_format(res_num)[[1, 1]], "%.3g")
+  expect_equal(number_format(insert_row(ht, mpg = 1000L))[[1, 1]], 0)
+
+  df <- data.frame(grp = c("N = 1,000", "N = 1,000"), val = c(1.23, 4.56))
+  res_hdr <- column_to_header(as_hux(df), "grp")
+  expect_match(to_screen(res_hdr), "N = 1,000", fixed = TRUE)
+})
