@@ -407,10 +407,10 @@ build_tabular <- function(ht, include_caption = TRUE) {
   )
 
   if (any(wrap_bldc)) {
-    # reverse of what you think. "b" aligns the *bottom* of the text with the baseline
-    # ... this doesn"t really work for short text!
-    valign_tex_key <- c("top" = "b", "middle" = "c", "bottom" = "t")
-    valign_bldc <- valign_tex_key[valign_bldc]
+    # [t] aligns the top line's baseline with the row baseline, [c] centers
+    # vertically, and [b] aligns the bottom line's baseline with the row baseline.
+    valign_tex_key <- c("top" = "t", "middle" = "c", "bottom" = "b")
+    parbox_valign_bldc <- valign_tex_key[valign_bldc]
     # XXX should be a way to speed up by only doing dc_idx cells. but we run again at some point...
     width_spec_bldc <- width_spec[bl_dc]
     left_pad_bldc <- ifelse(has_pad_bldc$left, sprintf("\\hspace{%s}", pad_bldc$left), "")
@@ -419,7 +419,7 @@ build_tabular <- function(ht, include_caption = TRUE) {
     inner_cell_bldc[wrap_bldc] <- sprintf(
       "%s\\parbox[%s]{%s%s%s}{%s}",
       left_pad_bldc[wrap_bldc],
-      valign_bldc[wrap_bldc],
+      parbox_valign_bldc[wrap_bldc],
       width_spec_bldc[wrap_bldc],
       hpad_loss_left_bldc[wrap_bldc],
       hpad_loss_right_bldc[wrap_bldc],
@@ -442,7 +442,22 @@ build_tabular <- function(ht, include_caption = TRUE) {
       # use the LaTeX calc package to sum non-numeric row heights within LaTeX:
       if (is.numeric(rh)) sprintf("%.4g\\textheight", sum(rh)) else paste(rh, collapse = "+")
     })
-    sprintf("\\rule{0pt}{%s}", rh_bldc)
+    tpad_dim <- ifelse(has_pad_bldc$top, paste0(pad_bldc$top, "+1em"), "1em")
+    bpad_dim <- ifelse(has_pad_bldc$bottom, pad_bldc$bottom, "0pt")
+    # Anchor the minimum-height strut to match valign so \parbox[t]/[c]/[b]
+    # keeps the cell within row_height instead of doubling row height.
+    rh_raise <- ifelse(
+      valign_bldc == "top",
+      sprintf("\\dimexpr%s-\\dimexpr%s\\relax\\relax", tpad_dim, rh_bldc),
+      ifelse(
+        valign_bldc == "middle",
+        sprintf("\\dimexpr-0.5\\dimexpr%s\\relax\\relax", rh_bldc),
+        sprintf("\\dimexpr-%s\\relax", bpad_dim)
+      )
+    )
+    rh_tex <- sprintf("\\rule[%s]{0pt}{\\dimexpr%s\\relax}", rh_raise, rh_bldc)
+    rh_tex[is.na(valign_bldc)] <- sprintf("\\rule{0pt}{%s}", rh_bldc[is.na(valign_bldc)])
+    rh_tex
   }
   inner_cell_bldc <- paste0(inner_cell_bldc, row_height_tex_bldc)
   # assign all this to bottom left cells:

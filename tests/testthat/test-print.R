@@ -363,6 +363,45 @@ test_that("tabular_only returns an uncaptioned longtable", {
 })
 
 
+test_that("Bugfix: LaTeX valign matches parbox alignment for wrapped cells", {
+  ht <- set_width(hux("shorter", "Long content that should wrap"), 0.3)
+
+  tex_top <- to_latex(set_valign(ht, "top"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(tex_top, "p{0.15\\textwidth}", fixed = TRUE)
+  expect_match(tex_top, "\\parbox[t]{", fixed = TRUE)
+  expect_no_match(tex_top, "\\parbox[b]{", fixed = TRUE)
+
+  tex_middle <- to_latex(set_valign(ht, "middle"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(tex_middle, "m{0.15\\textwidth}", fixed = TRUE)
+  expect_match(tex_middle, "\\parbox[c]{", fixed = TRUE)
+
+  tex_bottom <- to_latex(set_valign(ht, "bottom"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(tex_bottom, "b{0.15\\textwidth}", fixed = TRUE)
+  expect_match(tex_bottom, "\\parbox[b]{", fixed = TRUE)
+  expect_no_match(tex_bottom, "\\parbox[t]{", fixed = TRUE)
+
+  ht_rh <- set_row_height(ht, 0.2)
+  tex_rh_top <- to_latex(set_valign(ht_rh, "top"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(
+    tex_rh_top,
+    "\\rule[\\dimexpr6pt+1em-\\dimexpr0.2\\textheight\\relax\\relax]{0pt}{\\dimexpr0.2\\textheight\\relax}",
+    fixed = TRUE
+  )
+  tex_rh_mid <- to_latex(set_valign(ht_rh, "middle"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(
+    tex_rh_mid,
+    "\\rule[\\dimexpr-0.5\\dimexpr0.2\\textheight\\relax\\relax]{0pt}{\\dimexpr0.2\\textheight\\relax}",
+    fixed = TRUE
+  )
+  tex_rh_bot <- to_latex(set_valign(ht_rh, "bottom"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(
+    tex_rh_bot,
+    "\\rule[\\dimexpr-6pt\\relax]{0pt}{\\dimexpr0.2\\textheight\\relax}",
+    fixed = TRUE
+  )
+})
+
+
 test_that("RTF keeps rows intact and conditionally keeps them together", {
   ht <- hux(a = 1:2, add_colnames = FALSE)
   rtf <- to_rtf(ht)
