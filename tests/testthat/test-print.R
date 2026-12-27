@@ -363,6 +363,70 @@ test_that("tabular_only returns an uncaptioned longtable", {
 })
 
 
+test_that("Bugfix: LaTeX valign matches parbox alignment for wrapped cells", {
+  ht <- set_width(hux("shorter", "Long content that should wrap"), 0.3)
+
+  tex_top <- to_latex(set_valign(ht, "top"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(tex_top, "p{0.15\\textwidth}", fixed = TRUE)
+  expect_match(tex_top, "\\parbox[t]{", fixed = TRUE)
+  expect_no_match(tex_top, "\\parbox[b]{", fixed = TRUE)
+
+  tex_middle <- to_latex(set_valign(ht, "middle"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(tex_middle, "m{0.15\\textwidth}", fixed = TRUE)
+  expect_match(tex_middle, "\\parbox[c]{", fixed = TRUE)
+
+  tex_bottom <- to_latex(set_valign(ht, "bottom"), tabular_only = TRUE, dependencies = FALSE)
+  expect_match(tex_bottom, "b{0.15\\textwidth}", fixed = TRUE)
+  expect_match(tex_bottom, "\\parbox[b]{", fixed = TRUE)
+  expect_no_match(tex_bottom, "\\parbox[t]{", fixed = TRUE)
+
+  top_strut <- paste0(
+    "\\rule[\\dimexpr6pt+1em-\\dimexpr0.2\\textheight\\relax\\relax]",
+    "{0pt}{\\dimexpr0.2\\textheight\\relax}"
+  )
+  mid_shift <- "\\dimexpr6pt+1em-0.5\\dimexpr0.2\\textheight+\\ht0-\\dp0\\relax\\relax"
+  bot_shift <- "\\dimexpr6pt+1em-\\dimexpr0.2\\textheight\\relax+\\dp0\\relax"
+
+  ht_rh <- set_row_height(ht, 0.2)
+  for (va in c("top", "middle", "bottom")) {
+    tex_rh <- to_latex(set_valign(ht_rh, va), tabular_only = TRUE, dependencies = FALSE)
+    expect_match(tex_rh, "p{0.15\\textwidth}", fixed = TRUE)
+    expect_match(tex_rh, "\\parbox[t]{", fixed = TRUE)
+    expect_no_match(tex_rh, "\\parbox[c]{", fixed = TRUE)
+    expect_no_match(tex_rh, "\\parbox[b]{", fixed = TRUE)
+    expect_match(tex_rh, top_strut, fixed = TRUE)
+    if (va == "middle") {
+      expect_match(tex_rh, sprintf("\\ifdim%s<0pt\\raisebox{%s}{\\usebox0}", mid_shift, mid_shift), fixed = TRUE)
+    }
+    if (va == "bottom") {
+      expect_match(tex_rh, sprintf("\\ifdim%s<0pt\\raisebox{%s}{\\usebox0}", bot_shift, bot_shift), fixed = TRUE)
+    }
+  }
+
+  # Mixed valign in a fixed-height wrapped row shares one top-anchored baseline.
+  ht_mixed_wrap <- set_row_height(set_width(hux("a", "b", "c"), 0.6), 0.2)
+  valign(ht_mixed_wrap) <- matrix(c("top", "middle", "bottom"), nrow = 1)
+  tex_mixed_wrap <- to_latex(ht_mixed_wrap, tabular_only = TRUE, dependencies = FALSE)
+  expect_no_match(tex_mixed_wrap, "m{0.2\\textwidth}", fixed = TRUE)
+  expect_no_match(tex_mixed_wrap, "b{0.2\\textwidth}", fixed = TRUE)
+  expect_no_match(tex_mixed_wrap, "\\parbox[c]{", fixed = TRUE)
+  expect_no_match(tex_mixed_wrap, "\\parbox[b]{", fixed = TRUE)
+  expect_length(gregexpr(top_strut, tex_mixed_wrap, fixed = TRUE)[[1]], 3L)
+  expect_match(tex_mixed_wrap, mid_shift, fixed = TRUE)
+  expect_match(tex_mixed_wrap, bot_shift, fixed = TRUE)
+
+  # Unwrapped (wrap = FALSE) mixed-valign row with row_height also shares the top baseline.
+  ht_nowrap <- set_row_height(hux("a", "b", "c"), 0.2)
+  wrap(ht_nowrap) <- FALSE
+  valign(ht_nowrap) <- matrix(c("top", "middle", "bottom"), nrow = 1)
+  tex_nowrap <- to_latex(ht_nowrap, tabular_only = TRUE, dependencies = FALSE)
+  expect_no_match(tex_nowrap, "\\parbox", fixed = TRUE)
+  expect_length(gregexpr(top_strut, tex_nowrap, fixed = TRUE)[[1]], 3L)
+  expect_match(tex_nowrap, mid_shift, fixed = TRUE)
+  expect_match(tex_nowrap, bot_shift, fixed = TRUE)
+})
+
+
 test_that("RTF keeps rows intact and conditionally keeps them together", {
   ht <- hux(a = 1:2, add_colnames = FALSE)
   rtf <- to_rtf(ht)

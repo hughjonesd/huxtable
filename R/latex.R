@@ -406,11 +406,25 @@ build_tabular <- function(ht, include_caption = TRUE) {
     rpad_tex_bldc, bpad_tex_bldc
   )
 
+  ## ROW HEIGHT PREP -----------
+  row_height <- row_height(ht)
+  has_rh_dc <- rep(FALSE, length(contents))
+  if (!all(is.na(row_height))) {
+    has_rh_dc <- vapply(seq_len(nrow(display_cells)), function(i) {
+      rows <- seq(display_cells$display_row[i], display_cells$end_row[i])
+      !any(is.na(row_height[rows]))
+    }, logical(1))
+  }
+  use_top_anchor_bldc <- has_rh_dc[bl_dc] & !is.na(valign_bldc)
+
   if (any(wrap_bldc)) {
-    # reverse of what you think. "b" aligns the *bottom* of the text with the baseline
-    # ... this doesn"t really work for short text!
-    valign_tex_key <- c("top" = "b", "middle" = "c", "bottom" = "t")
-    valign_bldc <- valign_tex_key[valign_bldc]
+    # [t] aligns the top line's baseline with the row baseline, [c] centers
+    # vertically, and [b] aligns the bottom line's baseline with the row baseline.
+    # Rows with row_height anchor all wrapped cells with [t] on a shared baseline
+    # and shift middle/bottom content downward inside row_height.
+    valign_tex_key <- c("top" = "t", "middle" = "c", "bottom" = "b")
+    parbox_valign_bldc <- valign_tex_key[valign_bldc]
+    parbox_valign_bldc[use_top_anchor_bldc] <- "t"
     # XXX should be a way to speed up by only doing dc_idx cells. but we run again at some point...
     width_spec_bldc <- width_spec[bl_dc]
     left_pad_bldc <- ifelse(has_pad_bldc$left, sprintf("\\hspace{%s}", pad_bldc$left), "")
@@ -419,7 +433,7 @@ build_tabular <- function(ht, include_caption = TRUE) {
     inner_cell_bldc[wrap_bldc] <- sprintf(
       "%s\\parbox[%s]{%s%s%s}{%s}",
       left_pad_bldc[wrap_bldc],
-      valign_bldc[wrap_bldc],
+      parbox_valign_bldc[wrap_bldc],
       width_spec_bldc[wrap_bldc],
       hpad_loss_left_bldc[wrap_bldc],
       hpad_loss_right_bldc[wrap_bldc],
@@ -429,20 +443,50 @@ build_tabular <- function(ht, include_caption = TRUE) {
 
   ## ROW HEIGHT--------
 
-  row_height <- row_height(ht)
   # for each display_cell, we "sum" row_heights for each row it covers
   row_height_tex_bldc <- if (all(is.na(row_height))) {
     rep("", sum(dc_idx))
   } else {
     # bl_to_dc for matrices:
-    start_end_rows_bldc <- display_cells[dc_map, c("display_row", "end_row")][bl_idx, ]
-    row_seqs_bldc <- apply(start_end_rows_bldc, 1, function(x) seq(x[1], x[2]))
-    rh_bldc <- sapply(row_seqs_bldc, function(x) {
-      rh <- row_height[x]
+    start_end_rows_bldc <- display_cells[dc_map, c("display_row", "end_row")][bl_idx, , drop = FALSE]
+    rh_bldc <- vapply(seq_len(nrow(start_end_rows_bldc)), function(i) {
+      rh <- row_height[seq(start_end_rows_bldc[i, 1], start_end_rows_bldc[i, 2])]
       # use the LaTeX calc package to sum non-numeric row heights within LaTeX:
       if (is.numeric(rh)) sprintf("%.4g\\textheight", sum(rh)) else paste(rh, collapse = "+")
-    })
-    sprintf("\\rule{0pt}{%s}", rh_bldc)
+    }, character(1))
+    tpad_dim <- ifelse(has_pad_bldc$top, paste0(pad_bldc$top, "+1em"), "1em")
+    # Shift middle/bottom cells downward relative to the shared top baseline,
+    # clamped at 0pt so content taller than row_height never shifts upward.
+    mid_idx <- use_top_anchor_bldc & valign_bldc == "middle"
+    if (any(mid_idx)) {
+      shift_mid <- sprintf(
+        "\\dimexpr%s-0.5\\dimexpr%s+\\ht0-\\dp0\\relax\\relax",
+        tpad_dim[mid_idx], rh_bldc[mid_idx]
+      )
+      inner_cell_bldc[mid_idx] <- sprintf(
+        "\\sbox0{%s}\\ifdim%s<0pt\\raisebox{%s}{\\usebox0}\\else\\usebox0\\fi",
+        inner_cell_bldc[mid_idx], shift_mid, shift_mid
+      )
+    }
+    bot_idx <- use_top_anchor_bldc & valign_bldc == "bottom"
+    if (any(bot_idx)) {
+      shift_bot <- sprintf(
+        "\\dimexpr%s-\\dimexpr%s\\relax+\\dp0\\relax",
+        tpad_dim[bot_idx], rh_bldc[bot_idx]
+      )
+      inner_cell_bldc[bot_idx] <- sprintf(
+        "\\sbox0{%s}\\ifdim%s<0pt\\raisebox{%s}{\\usebox0}\\else\\usebox0\\fi",
+        inner_cell_bldc[bot_idx], shift_bot, shift_bot
+      )
+    }
+    rh_tex <- rep("", length(rh_bldc))
+    rh_tex[use_top_anchor_bldc] <- sprintf(
+      "\\rule[\\dimexpr%s-\\dimexpr%s\\relax\\relax]{0pt}{\\dimexpr%s\\relax}",
+      tpad_dim[use_top_anchor_bldc], rh_bldc[use_top_anchor_bldc], rh_bldc[use_top_anchor_bldc]
+    )
+    na_va_rh <- has_rh_dc[bl_dc] & is.na(valign_bldc)
+    rh_tex[na_va_rh] <- sprintf("\\rule{0pt}{%s}", rh_bldc[na_va_rh])
+    rh_tex
   }
   inner_cell_bldc <- paste0(inner_cell_bldc, row_height_tex_bldc)
   # assign all this to bottom left cells:
@@ -480,6 +524,7 @@ build_tabular <- function(ht, include_caption = TRUE) {
     pmb <- valign_lhdc[wrap_lhdc]
     pmb_tex_key <- c("top" = "p", "bottom" = "b", "middle" = "m")
     pmb <- pmb_tex_key[pmb]
+    pmb[has_rh_dc[lh_dc][wrap_lhdc] & !is.na(valign_lhdc[wrap_lhdc])] <- "p"
     sprintf("%s{%s}", pmb, width_spec_lhdc[wrap_lhdc])
   }
 
@@ -525,7 +570,9 @@ build_tabular <- function(ht, include_caption = TRUE) {
     "middle" = "c",
     "bottom" = "b"
   )
+  has_rh_blm <- has_rh_dc[dc_map][blm_idx] & !is.na(valign_blm)
   valign_blm <- valign_multirow_key[valign_blm]
+  valign_blm[has_rh_blm] <- "t"
   vert_adj_blm <- sprintf("%dex", 0) # start printing on the top row
   # * is "standard width", could be more specific?
   multirow_blm_tex <- sprintf(
