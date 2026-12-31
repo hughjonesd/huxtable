@@ -68,14 +68,15 @@ test_that("create huxtable from data frame", {
 
 
 test_that("autoformat", {
+  time <- as.POSIXct(rep("2001-01-01 00:00:00", 3), tz = "UTC")
   dfr <- data.frame(
     character = letters[1:3],
     integer   = 1:3,
     numeric   = c(1.5, 2.5, 3.5),
     complex   = 1:3 + 1i,
     Date      = as.Date(rep("2001/01/01", 3)),
-    POSIXct   = as.POSIXct(Sys.time()),
-    POSIXlt   = as.POSIXlt(Sys.time())
+    POSIXct   = time,
+    POSIXlt   = as.POSIXlt(time)
   )
   ht <- as_hux(dfr, autoformat = TRUE, add_colnames = TRUE)
 
