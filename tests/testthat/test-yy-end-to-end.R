@@ -257,12 +257,16 @@ test_that("Quarto captions and labels override huxtable output", {
       debug = FALSE, quiet = TRUE
     )
   )
-  html <- paste(readLines("quarto-caption-precedence.html", warn = FALSE), collapse = "\n")
-  expect_match(html, "Caption from Quarto", fixed = TRUE)
-  expect_match(html, 'id="tbl-quarto"', fixed = TRUE)
-  expect_match(html, 'href="#tbl-quarto"', fixed = TRUE)
-  expect_no_match(html, "Caption from Huxtable", fixed = TRUE)
-  expect_no_match(html, "tbl-huxtable", fixed = TRUE)
+  # Quarto can retain the original R code in HTML attributes.
+  html <- xml2::read_html("quarto-caption-precedence.html")
+  captions <- paste(xml2::xml_text(xml2::xml_find_all(html, "//caption | //figcaption")),
+    collapse = "\n")
+  expect_match(captions, "Caption from Quarto", fixed = TRUE)
+  expect_length(xml2::xml_find_all(html, '//*[@id="tbl-quarto"]'), 1)
+  expect_gt(length(xml2::xml_find_all(html, '//a[@href="#tbl-quarto"]')), 0)
+  expect_no_match(captions, "Caption from Huxtable", ignore.case = TRUE)
+  expect_length(xml2::xml_find_all(html,
+    '//*[starts-with(@id, "tbl-huxtable") or starts-with(@href, "#tbl-huxtable")]'), 0)
 
   expect_silent(
     test_quarto_render("quarto-caption-precedence.qmd",
